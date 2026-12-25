@@ -15,6 +15,10 @@ Both original mods are required and are not included or modified. Everything her
 | Max shows `?` on stored boxes | Capacity is geometric and computed when a box is filled | Measures it on a hidden copy of the box prefab |
 | No product picture | Product icons are not set for many products, including Enhanced Prefab Loader ones | Renders the product's 3D model; falls back to EPL's image or the price tag picture |
 
+## Installing
+The release zip contains `patchers/ShelfBoxModsFix/` and `plugins/ShelfBoxModsFix/`. Vortex installs it as is;
+for a manual install, extract it into the game's `BepInEx` folder.
+
 ## Layout
 ```
 src/Patcher   BepInEx 5 preloader patcher  -> BepInEx/patchers/ShelfBoxModsFix/

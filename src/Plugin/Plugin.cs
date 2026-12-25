@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace ShelfBoxModsFix
 {
-    [BepInPlugin(Guid, "Shelf and Box Mods Fix", "1.0.0")]
+    [BepInPlugin(Guid, "Shelf and Box Mods Fix", "1.0.1")]
     [BepInDependency("james.tcgsim.whatsinthebox", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("james.tcgsim.whatsontheshelf", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
@@ -48,7 +48,7 @@ namespace ShelfBoxModsFix
             System.EventHandler clear = (_, __) => ModelRender.ClearCache();
             Yaw.SettingChanged += clear; Pitch.SettingChanged += clear; Res.SettingChanged += clear; Use3D.SettingChanged += clear;
             if (AccessTools.Field(typeof(UI_PriceTag), "m_Icon") == null)
-                Log.LogWarning("UI_PriceTag.m_Icon is missing: install ShelfBoxModsFix.Patcher.dll in BepInEx\\patchers, or both mods will fail on product shelves and boxes.");
+                ReportMissingPatcher();
             var h = new Harmony(Guid);
             int n = 0;
             n += TryPatch(h, "WhatsInTheBox.BoxReader:GetTarget", prefix: nameof(Patches.GetTargetPrefix));
@@ -57,6 +57,21 @@ namespace ShelfBoxModsFix
             n += TryPatch(h, "WhatsInTheBox.StockReader:CountStorage", postfix: nameof(Patches.CountStoragePostfix));
             n += TryPatch(h, "WhatsOnTheShelf.StockReader:CountStorage", postfix: nameof(Patches.CountStoragePostfix));
             Log.LogInfo($"Shelf and Box Mods Fix loaded: {n} patches applied.");
+        }
+
+        // The patcher only runs from BepInEx\\patchers; say where it is if it was installed elsewhere.
+        static void ReportMissingPatcher()
+        {
+            string found = null;
+            try
+            {
+                foreach (var f in System.IO.Directory.GetFiles(BepInEx.Paths.BepInExRootPath, "ShelfBoxModsFix.Patcher.dll", System.IO.SearchOption.AllDirectories))
+                    if (!f.StartsWith(BepInEx.Paths.PatcherPluginPath, StringComparison.OrdinalIgnoreCase)) { found = f; break; }
+            }
+            catch { }
+            Log.LogError(found != null
+                ? $"ShelfBoxModsFix.Patcher.dll is in the wrong folder ({found}). BepInEx only loads patchers from {BepInEx.Paths.PatcherPluginPath}. Reinstall Shelf and Box Mods Fix 1.0.1 or later."
+                : $"ShelfBoxModsFix.Patcher.dll is not installed. It must be in {BepInEx.Paths.PatcherPluginPath}, or both mods will fail on product shelves and boxes.");
         }
 
         static int TryPatch(Harmony h, string target, string prefix = null, string postfix = null)
